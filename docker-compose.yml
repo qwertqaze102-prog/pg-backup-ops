@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: changeme
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  backup:
+    build: .
+    depends_on: [postgres]
+    environment:
+      PGPASSWORD: changeme
+    volumes:
+      - ./backups:/backups
+    command: ["backup", "--host", "postgres", "--db", "appdb", "--user", "postgres", "--out", "/backups", "--keep", "7"]
+volumes:
+  pgdata:
