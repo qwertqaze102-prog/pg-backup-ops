@@ -35,3 +35,29 @@ def test_rotation_keeps_newest(tmp_path):
     remaining = sorted(p.name for p in tmp_path.glob("*.sql.gz"))
     assert remaining == ["appdb-20261204T000000Z.sql.gz", "appdb-20261205T000000Z.sql.gz"]
     assert len(list(tmp_path.glob("*.sha256"))) == 2
+
+
+def test_verify_detects_missing_sidecar_and_empty_dir(tmp_path):
+    assert pgbackup.main(["verify", "--dir", str(tmp_path)]) == 1
+    arc = tmp_path / "orphan-20261201T000000Z.sql.gz"
+    with gzip.open(arc, "wb") as gz:
+        gz.write(b"SELECT 1;\n")
+    ok, msg = pgbackup.verify_archive(arc)
+    assert not ok
+    assert "missing checksum sidecar" in msg
+
+
+def test_verify_detects_corrupt_gzip_with_valid_checksum(tmp_path):
+    arc = tmp_path / "badgz-20261201T000000Z.sql.gz"
+    arc.write_bytes(b"not-a-gzip-stream")
+    pgbackup.write_checksum(arc)
+    ok, msg = pgbackup.verify_archive(arc)
+    assert not ok
+    assert "gzip corrupt" in msg
+
+
+def test_rotate_cli_subcommand(tmp_path):
+    for day in range(1, 4):
+        _make_dump(tmp_path, f"appdb-2026120{day}T000000Z.sql.gz")
+    assert pgbackup.main(["rotate", "--dir", str(tmp_path), "--keep", "1"]) == 0
+    assert len(list(tmp_path.glob("*.sql.gz"))) == 1
