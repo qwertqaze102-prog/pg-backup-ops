@@ -32,6 +32,16 @@ python3 pgbackup.py verify --dir /tmp/pg-test
 docker compose up --build
 ```
 
+## Container images & signature verification
+
+Release builds publish multi-arch images (`linux/amd64`, `linux/arm64`) to `ghcr.io/qwertqaze102-prog/pg-backup-ops` signed with keyless Sigstore `cosign`:
+
+```bash
+cosign verify ghcr.io/qwertqaze102-prog/pg-backup-ops:v1.0.0 \
+  --certificate-identity-regexp='^https://github\.com/qwertqaze102-prog/pg-backup-ops/' \
+  --certificate-oidc-issuer='https://token.actions.githubusercontent.com'
+```
+
 ## Tests
 
 ```bash
