@@ -4,6 +4,8 @@
 
 Small Python wrapper around `pg_dump` for backups that actually get checked: gzip compression, `.sha256` sidecars, integrity verification, and count-based rotation with JSON logs. No third-party Python dependencies.
 
+![pg-backup-ops flow](assets/backup-flow.svg)
+
 ## Commands
 
 Run a backup and keep the newest 14 archives:
